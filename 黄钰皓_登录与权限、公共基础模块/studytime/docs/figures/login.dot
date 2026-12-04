@@ -1,0 +1,6 @@
+digraph G {graph [rankdir=TB,bgcolor="white",pad="0.15",nodesep="0.25",ranksep="0.35"]; node [shape=box,fontname="Noto Sans CJK SC",fontsize=13,color="#3f5367",style="rounded,filled",fillcolor="#f5f7fa",margin="0.12,0.08"]; edge [fontname="Noto Sans CJK SC",fontsize=10,color="#536677"];start[label="提交账号和密码
+先获取CSRF令牌"]; check[shape=diamond,label="密码正确且账号启用？"]; fail[label="返回401
+统一错误信息"]; login[label="更换Session ID
+服务端保存身份和角色"]; pending[shape=diamond,label="学生有待自评记录？"]; rating[label="自评入口
+B完成评分提交与服务端拦截"]; home[label="进入对应角色页面
+每次请求仍检查权限"]; start -> check;check -> fail[label="否"];check -> login[label="是"];login -> pending;pending -> rating[label="是"];pending -> home[label="否"];}
