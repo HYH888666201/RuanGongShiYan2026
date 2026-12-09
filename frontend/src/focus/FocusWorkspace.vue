@@ -4,7 +4,6 @@ import { api, refreshCsrf } from '../api.js'
 
 defineProps({ studentName: { type: String, default: '' } })
 
-const REST_KEY = 'studytime-focus-rest'
 const subjects = ref([])
 const tasks = ref([])
 const records = ref([])
@@ -86,6 +85,11 @@ function apply(value) {
   if (value?.status === 'WAIT_RATING') section.value = 'timer'
 }
 
+function applyRest(rest) {
+  mobileNow.value = Date.now()
+  restUntil.value = rest ? Date.parse(rest.endsAt) : 0
+}
+
 async function handle(action) {
   if (busy.value) return
   busy.value = true
@@ -95,9 +99,13 @@ async function handle(action) {
     await action()
   } catch (failure) {
     error.value = failure.message
-    if (failure.code === 'VERSION_CONFLICT' || failure.code === 'ACTIVE_FOCUS') {
-      try { apply(await api('/student/focus/active')) } catch { /* Keep the original error visible. */ }
-    }
+    try {
+      if (failure.code === 'VERSION_CONFLICT' || failure.code === 'ACTIVE_FOCUS') {
+        apply(await api('/student/focus/active'))
+      } else if (failure.code === 'REST_ACTIVE') {
+        applyRest(await api('/student/rest'))
+      }
+    } catch { /* Keep the original error visible. */ }
   } finally {
     busy.value = false
   }
@@ -114,14 +122,15 @@ async function updateReminders() {
 async function load() {
   await handle(async () => {
     await refreshCsrf()
-    const [available, existing, current] = await Promise.all([
-      api('/subjects'), api('/student/tasks'), post('/student/focus/recover')
+    const [available, existing, current, rest] = await Promise.all([
+      api('/subjects'), api('/student/tasks'), post('/student/focus/recover'), api('/student/rest')
     ])
     subjects.value = available
     tasks.value = existing
     selected.value = existing[0]?.id ?? ''
     subject.value = available[0]?.id ?? ''
     apply(current)
+    applyRest(rest)
     loaded.value = true
     await Promise.all([history(), updateReminders()])
   })
@@ -142,7 +151,11 @@ async function synchronize() {
     } else {
       value = await api('/student/focus/active')
     }
-    if (stamp === requestCounter && !busy.value) apply(value)
+    const rest = value ? null : await api('/student/rest')
+    if (stamp === requestCounter && !busy.value) {
+      apply(value)
+      applyRest(rest)
+    }
   } catch (failure) {
     if (failure.code !== 'FOCUS_NOT_FINISHED') error.value = failure.message
   } finally {
@@ -170,7 +183,6 @@ function lostFocus() { backgroundPause('BLUR') }
 function gainedFocus() { void synchronize() }
 
 onMounted(() => {
-  try { restUntil.value = Number(sessionStorage.getItem(REST_KEY)) || 0 } catch { /* Rest still runs in this tab. */ }
   void load()
   document.addEventListener('visibilitychange', visibility)
   window.addEventListener('pagehide', pageHidden)
@@ -261,10 +273,7 @@ function saveRating() {
 
 function startRest() {
   void handle(async () => {
-    const rest = await post('/student/rest')
-    mobileNow.value = Date.now()
-    restUntil.value = Date.parse(rest.endsAt)
-    try { sessionStorage.setItem(REST_KEY, String(restUntil.value)) } catch { /* Keep state in memory. */ }
+    applyRest(await post('/student/rest'))
     info.value = ''
   })
 }

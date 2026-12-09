@@ -27,7 +27,7 @@ import org.springframework.web.servlet.function.RouterFunctions;
 import org.springframework.web.servlet.function.ServerResponse;
 
 public final class FocusLocalPreview {
-    private static final String STUDENT = "student01";
+    private static final String STUDENT_ID = "1001";
     private static final String PROFILE = "t05-local-preview";
 
     private FocusLocalPreview() {}
@@ -104,7 +104,7 @@ public final class FocusLocalPreview {
                 return;
             }
             SecurityContextHolder.getContext().setAuthentication(
-                    new TestingAuthenticationToken(STUDENT, null, "ROLE_STUDENT"));
+                    new TestingAuthenticationToken(STUDENT_ID, null, "ROLE_STUDENT"));
             chain.doFilter(request, response);
         }
     }

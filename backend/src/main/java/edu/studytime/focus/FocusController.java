@@ -1,10 +1,11 @@
 package edu.studytime.focus;
 
+import edu.studytime.account.CurrentUser;
+import edu.studytime.common.ApiException;
 import edu.studytime.common.ApiResponse;
-import jakarta.servlet.http.HttpSession;
-import java.security.Principal;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,91 +18,104 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/student")
 class FocusController {
     private final FocusService focus;
+    private final CurrentUser current;
 
-    FocusController(FocusService focus) { this.focus = focus; }
+    FocusController(FocusService focus, CurrentUser current) {
+        this.focus = focus;
+        this.current = current;
+    }
 
     @GetMapping("/tasks")
-    ApiResponse<List<TaskView>> tasks(Principal principal) {
-        return ApiResponse.ok(focus.tasks(user(principal)));
+    ApiResponse<List<TaskView>> tasks(Authentication authentication) {
+        return ApiResponse.ok(focus.tasks(studentId(authentication)));
     }
 
     @PostMapping("/tasks")
-    ApiResponse<TaskView> task(Principal principal, @RequestBody CreateTask input) {
-        return ApiResponse.ok(focus.createTask(user(principal), input));
+    ApiResponse<TaskView> task(Authentication authentication, @RequestBody CreateTask input) {
+        return ApiResponse.ok(focus.createTask(studentId(authentication), input));
     }
 
     @GetMapping("/focus/active")
-    ApiResponse<FocusView> active(Principal principal) {
-        return ApiResponse.ok(focus.active(user(principal), false));
+    ApiResponse<FocusView> active(Authentication authentication) {
+        return ApiResponse.ok(focus.active(studentId(authentication), false));
     }
 
     @PostMapping("/focus/recover")
-    ApiResponse<FocusView> recover(Principal principal) {
-        return ApiResponse.ok(focus.active(user(principal), true));
+    ApiResponse<FocusView> recover(Authentication authentication) {
+        return ApiResponse.ok(focus.active(studentId(authentication), true));
     }
 
     @PostMapping("/focus")
-    ApiResponse<FocusView> start(Principal principal, HttpSession session, @RequestBody StartFocus input,
+    ApiResponse<FocusView> start(Authentication authentication, @RequestBody StartFocus input,
                                  @RequestHeader(value = "Idempotency-Key", required = false) String key) {
-        return ApiResponse.ok(focus.start(user(principal), input, key, session));
+        return ApiResponse.ok(focus.start(studentId(authentication), input, key));
     }
 
     @PostMapping("/focus/{id}/pause")
-    ApiResponse<FocusView> pause(Principal principal, @PathVariable long id, @RequestBody PauseFocus input) {
-        return ApiResponse.ok(focus.pause(user(principal), id, input));
+    ApiResponse<FocusView> pause(Authentication authentication, @PathVariable long id, @RequestBody PauseFocus input) {
+        return ApiResponse.ok(focus.pause(studentId(authentication), id, input));
     }
 
     @PostMapping("/focus/{id}/resume")
-    ApiResponse<FocusView> resume(Principal principal, @PathVariable long id,
+    ApiResponse<FocusView> resume(Authentication authentication, @PathVariable long id,
                                   @RequestBody(required = false) ChangeFocus input) {
-        return ApiResponse.ok(focus.resume(user(principal), id, version(input)));
+        return ApiResponse.ok(focus.resume(studentId(authentication), id, version(input)));
     }
 
     @PostMapping("/focus/{id}/heartbeat")
-    ApiResponse<FocusView> heartbeat(Principal principal, @PathVariable long id, @RequestBody ChangeFocus input) {
-        return ApiResponse.ok(focus.heartbeat(user(principal), id, input.version()));
+    ApiResponse<FocusView> heartbeat(Authentication authentication, @PathVariable long id, @RequestBody ChangeFocus input) {
+        return ApiResponse.ok(focus.heartbeat(studentId(authentication), id, input.version()));
     }
 
     @PostMapping("/focus/{id}/finish")
-    ApiResponse<FocusView> finish(Principal principal, @PathVariable long id,
+    ApiResponse<FocusView> finish(Authentication authentication, @PathVariable long id,
                                   @RequestBody(required = false) ChangeFocus input) {
-        return ApiResponse.ok(focus.finish(user(principal), id, version(input)));
+        return ApiResponse.ok(focus.finish(studentId(authentication), id, version(input)));
     }
 
     @PostMapping("/focus/{id}/void")
-    ApiResponse<FocusView> voidFocus(Principal principal, @PathVariable long id,
+    ApiResponse<FocusView> voidFocus(Authentication authentication, @PathVariable long id,
                                      @RequestBody(required = false) ChangeFocus input) {
-        return ApiResponse.ok(focus.voidFocus(user(principal), id, version(input)));
+        return ApiResponse.ok(focus.voidFocus(studentId(authentication), id, version(input)));
     }
 
     @PostMapping("/focus/{id}/rating")
-    ApiResponse<FocusView> rating(Principal principal, @PathVariable long id, @RequestBody RateFocus input,
+    ApiResponse<FocusView> rating(Authentication authentication, @PathVariable long id, @RequestBody RateFocus input,
                                   @RequestHeader(value = "Idempotency-Key", required = false) String key) {
-        return ApiResponse.ok(focus.rate(user(principal), id, input, key));
+        return ApiResponse.ok(focus.rate(studentId(authentication), id, input, key));
     }
 
     @GetMapping("/focus/records")
-    ApiResponse<List<FocusView>> records(Principal principal) {
-        return ApiResponse.ok(focus.records(user(principal)));
+    ApiResponse<List<FocusView>> records(Authentication authentication) {
+        return ApiResponse.ok(focus.records(studentId(authentication)));
     }
 
     @PostMapping("/rest")
-    ApiResponse<RestView> rest(Principal principal, HttpSession session) {
-        return ApiResponse.ok(focus.rest(user(principal), session));
+    ApiResponse<RestView> startRest(Authentication authentication) {
+        return ApiResponse.ok(focus.startRest(studentId(authentication)));
+    }
+
+    @GetMapping("/rest")
+    ApiResponse<RestView> activeRest(Authentication authentication) {
+        return ApiResponse.ok(focus.activeRest(studentId(authentication)));
     }
 
     @GetMapping("/reminders")
-    ApiResponse<List<ReminderView>> reminders(Principal principal) {
-        return ApiResponse.ok(focus.reminders(user(principal)));
+    ApiResponse<List<ReminderView>> reminders(Authentication authentication) {
+        return ApiResponse.ok(focus.reminders(studentId(authentication)));
     }
 
     @PostMapping("/reminders/{date}/ack")
-    ApiResponse<ReminderView> ack(Principal principal, @PathVariable LocalDate date) {
-        return ApiResponse.ok(focus.acknowledge(user(principal), date));
+    ApiResponse<ReminderView> ack(Authentication authentication, @PathVariable LocalDate date) {
+        return ApiResponse.ok(focus.acknowledge(studentId(authentication), date));
     }
 
-    private long user(Principal principal) {
-        return focus.student(principal == null ? null : principal.getName());
+    private long studentId(Authentication authentication) {
+        var account = current.require(authentication);
+        if (!"STUDENT".equals(account.role())) {
+            throw new ApiException(403, "FORBIDDEN", "仅学生账号可使用任务与专注。");
+        }
+        return account.id();
     }
 
     private static Integer version(ChangeFocus input) {

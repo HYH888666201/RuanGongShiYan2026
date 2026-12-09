@@ -18,11 +18,18 @@ interface FocusMapper {
             FROM focus_session
             """;
 
-    @Select("SELECT id FROM app_user WHERE username = #{name} AND enabled AND role = 'STUDENT'")
-    Long studentId(@Param("name") String name);
-
     @Select("SELECT id FROM app_user WHERE id = #{user} AND enabled AND role = 'STUDENT' FOR UPDATE")
     Long lockStudent(@Param("user") long user);
+
+    @Select("SELECT started_at, ends_at FROM rest_state WHERE user_id = #{user} AND ends_at > #{now}")
+    RestRow activeRest(@Param("user") long user, @Param("now") LocalDateTime now);
+
+    @Insert("""
+            INSERT INTO rest_state (user_id, started_at, ends_at) VALUES (#{user}, #{startedAt}, #{endsAt})
+            ON DUPLICATE KEY UPDATE started_at = #{startedAt}, ends_at = #{endsAt}
+            """)
+    void saveRest(@Param("user") long user, @Param("startedAt") LocalDateTime startedAt,
+                  @Param("endsAt") LocalDateTime endsAt);
 
     @Select("SELECT COUNT(*) FROM subject WHERE id = #{id} AND enabled")
     int enabledSubject(@Param("id") long id);

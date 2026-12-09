@@ -3,7 +3,6 @@ package edu.studytime.focus;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.studytime.common.ApiException;
-import jakarta.servlet.http.HttpSession;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -31,7 +30,7 @@ public class FocusService {
     private static final long MAXIMUM_MS = 45 * 60_000L;
     private static final long DEFAULT_MS = 25 * 60_000L;
     private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Shanghai");
-    private static final String REST_ATTRIBUTE = FocusService.class.getName() + ".rest";
+    private static final long REST_MINUTES = 5;
 
     private final FocusMapper db;
     private final ObjectMapper json;
@@ -45,13 +44,6 @@ public class FocusService {
         this.json = json;
         this.clock = clock.getIfAvailable(Clock::systemUTC);
         this.leaseMs = leaseMs;
-    }
-
-    long student(String username) {
-        if (username == null) throw error(401, "UNAUTHENTICATED", "请先登录。");
-        Long id = db.studentId(username);
-        if (id == null) throw error(403, "FORBIDDEN", "仅启用的学生账号可使用任务与专注。");
-        return id;
     }
 
     @Transactional
@@ -80,15 +72,14 @@ public class FocusService {
     }
 
     @Transactional
-    public FocusView start(long user, StartFocus input, String key, HttpSession browser) {
+    public FocusView start(long user, StartFocus input, String key) {
         if (input.taskId() == null || input.taskId() <= 0) throw bad("请选择有效的任务。");
         lockUser(user);
         String digest = digest(input.taskId().toString());
         FocusView prior = replay(user, "FOCUS_START", key, digest);
         if (prior != null) return prior;
         LocalDateTime time = now();
-        RestView rest = (RestView) browser.getAttribute(REST_ATTRIBUTE);
-        if (rest != null && rest.endsAt().isAfter(instant(time))) {
+        if (db.activeRest(user, time) != null) {
             throw error(409, "REST_ACTIVE", "请在休息结束后手动开始专注。");
         }
         FocusRow active = db.active(user);
@@ -231,19 +222,27 @@ public class FocusService {
     }
 
     @Transactional
-    public RestView rest(long user, HttpSession browser) {
+    public RestView startRest(long user) {
         lockUser(user);
         LocalDateTime time = now();
         FocusRow active = db.active(user);
         if (active != null && settle(user, active, time, false).status() != FocusStatus.VOID) {
             throw error(409, "ACTIVE_FOCUS", "请先处理当前专注或提交自评。");
         }
-        RestView current = (RestView) browser.getAttribute(REST_ATTRIBUTE);
-        Instant start = instant(time);
-        if (current != null && current.endsAt().isAfter(start)) return current;
-        RestView rest = new RestView(start, start.plusSeconds(300));
-        browser.setAttribute(REST_ATTRIBUTE, rest);
-        return rest;
+        RestRow current = db.activeRest(user, time);
+        if (current != null) return restView(current);
+        LocalDateTime endsAt = time.plusMinutes(REST_MINUTES);
+        db.saveRest(user, time, endsAt);
+        return new RestView(instant(time), instant(endsAt));
+    }
+
+    RestView activeRest(long user) {
+        RestRow rest = db.activeRest(user, now());
+        return rest == null ? null : restView(rest);
+    }
+
+    private static RestView restView(RestRow rest) {
+        return new RestView(instant(rest.startedAt()), instant(rest.endsAt()));
     }
 
     List<ReminderView> reminders(long user) {

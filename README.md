@@ -1,6 +1,6 @@
 # studytime
 
-studytime 是学生学习时间管理与效率分析系统的小组开发工程。本版本已实现 B 模块的学习任务、专注计时、暂停与恢复、专注自评、作废记录、5 分钟休息和每日累计 180 分钟提醒。正式学生登录、权限及科目管理需要合入组员 A 的模块。
+studytime 是学生学习时间管理与效率分析系统的小组开发工程。本版本已实现 B 模块的学习任务、专注计时、暂停与恢复、专注自评、作废记录、5 分钟休息和每日累计 180 分钟提醒。B 通过 A 的 `CurrentUser` 读取数字用户 ID，休息时间按用户持久化。正式学生登录、权限及科目管理由 A 的完整模块提供。
 
 ## 选择启动方式
 
@@ -22,13 +22,13 @@ studytime 是学生学习时间管理与效率分析系统的小组开发工程�
 | 后端 | [backend](backend)，使用 Spring Boot 和 MyBatis |
 | 前端 | [frontend](frontend)，使用 Vue 3 和 Vite |
 | 数据库 | [database](database)，包含建表、样例、验证和迁移脚本 |
-| 接口 | [接口约定](docs/接口约定.md) 和 [B 模块联调说明](docs/B模块联调.md) |
+| 接口与交付 | [B 模块联调说明](docs/B模块联调.md) 和 [T09 交付记录](docs/B模块T09交付记录.md) |
 
 在 IntelliJ IDEA 选择 **File → Open**，打开 `studytime` 项目目录。若 Maven 面板尚未列出 `studytime`，用面板的添加按钮导入 [backend/pom.xml](backend/pom.xml) 并同步。项目 SDK 选 JDK 21。也可直接将该 `pom.xml` 作为 Maven 项目打开。
 
 ## 本机预览
 
-1. 创建独立库 `studytime_t05_preview`。复制 `database/01_schema.sql` 和 `database/02_seed.sql`，把两个副本中的 `USE studytime;` 改为 `USE studytime_t05_preview;`，依次导入，再在该库执行 `database/04_focus_presence.sql`。首次导入会加载用于统计验收的演示数据。
+1. 创建独立库 `studytime_t05_preview`。复制 `database/01_schema.sql` 和 `database/02_seed.sql`，把两个副本中的 `USE studytime;` 改为 `USE studytime_t05_preview;`，依次导入。随后在该库执行 `database/04_focus_presence.sql` 和 `database/05_rest_state.sql`。已有预览库可以直接补跑两份迁移。
 2. 在 `frontend` 目录安装依赖并构建页面。
 
    ```powershell
@@ -58,16 +58,17 @@ studytime 是学生学习时间管理与效率分析系统的小组开发工程�
    GRANT SELECT, INSERT, UPDATE, DELETE ON studytime.* TO 'studytime'@'127.0.0.1';
    ```
 
-   从项目根目录打开 MySQL 客户端，在管理员会话中执行这些命令。`02_seed.sql` 用于首次初始化的空业务库。`04_focus_presence.sql` 可在已有基线的库上重复执行。
+   从项目根目录打开 MySQL 客户端，在管理员会话中执行这些命令。`02_seed.sql` 用于首次初始化的空业务库。已有基线的库可以重复执行 `04_focus_presence.sql` 和 `05_rest_state.sql`。
 
    ```text
    source database/01_schema.sql
    source database/02_seed.sql
    source database/04_focus_presence.sql
+   source database/05_rest_state.sql
    source database/03_verify.sql
    ```
 
-   使用 Docker Compose 时，从 [.env.example](.env.example) 复制一份本地 `.env` 并填写密码，运行 `docker compose up -d mysql`。空卷会执行 `01` 和 `02`，随后在该库执行 `04`。
+   使用 Docker Compose 时，从 [.env.example](.env.example) 复制一份本地 `.env` 并填写密码，运行 `docker compose up -d mysql`。空卷会执行 `01` 和 `02`，随后在该库执行 `04` 和 `05`。
 
 2. 在 IDEA 运行 [StudytimeApplication.java](backend/src/main/java/edu/studytime/StudytimeApplication.java)。使用 `studytime` 模块的 classpath，工作目录为 `backend`。在运行配置中设置以下变量，启动端口默认为 `8080`。
 
@@ -91,5 +92,5 @@ studytime 是学生学习时间管理与效率分析系统的小组开发工程�
 |---|---|
 | IDEA 报 JVM 目标 5 或找不到 Spring 类 | 确认 JDK 21，重新导入并同步 `backend/pom.xml`；必要时检查模块的目标字节码版本是否为 21 |
 | 本机预览提示连不上 MySQL | 检查测试库端口、`B_PREVIEW_DB_*` 变量和账号授权 |
-| 计时请求提示缺少 `last_seen_at` | 在应用正在连接的库执行 `04_focus_presence.sql` |
+| 请求提示缺少 `last_seen_at` 或 `rest_state` | 在应用正在连接的库分别执行 `04_focus_presence.sql`、`05_rest_state.sql` |
 | 联调页打开后停留在登录界面 | 确认已合入 A 模块；单独测试计时可打开本机 `8086` 的测试页 |

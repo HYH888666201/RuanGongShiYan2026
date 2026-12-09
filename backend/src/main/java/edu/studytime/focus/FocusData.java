@@ -27,6 +27,7 @@ record DayTotal(LocalDate businessDate, long effectiveMs) {}
 record RequestRecord(String requestHash, String responseJson) {}
 record ReminderRow(LocalDate businessDate, LocalDateTime triggeredAt, LocalDateTime popupShownAt) {}
 record ReminderView(LocalDate businessDate, Instant triggeredAt, Instant popupShownAt) {}
+record RestRow(LocalDateTime startedAt, LocalDateTime endsAt) {}
 record RestView(Instant startedAt, Instant endsAt) {}
 record FocusView(long id, long taskId, long subjectId, long plannedDurationMs, FocusStatus status,
                  Instant startedAt, Instant timerEndedAt, Instant completedAt, Integer rating,
