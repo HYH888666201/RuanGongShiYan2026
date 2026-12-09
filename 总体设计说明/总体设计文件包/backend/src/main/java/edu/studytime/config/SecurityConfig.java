@@ -13,7 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public class SecurityConfig {
  @Bean PasswordEncoder passwordEncoder(){ return new BCryptPasswordEncoder(); }
  @Bean HttpSessionSecurityContextRepository contextRepository(){ return new HttpSessionSecurityContextRepository(); }
- @Bean SecurityFilterChain chain(HttpSecurity http,ObjectMapper json) throws Exception {
+ @Bean @Profile("!t05-local-preview") SecurityFilterChain chain(HttpSecurity http,ObjectMapper json) throws Exception {
   var csrfRepo=CookieCsrfTokenRepository.withHttpOnlyFalse();
   http.csrf(c -> c.csrfTokenRepository(csrfRepo).csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
    .securityContext(c -> c.securityContextRepository(contextRepository()))
