@@ -1,9 +1,11 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { api, refreshCsrf } from './api'
+import FocusWorkspace from './focus/FocusWorkspace.vue'
 const user=ref(null),busy=ref(false),error=ref(''),notice=ref(''),subjects=ref([]),classes=ref([])
 const loginForm=ref({username:'student01',password:''}),newName=ref(''),alias=ref('')
 const adminClasses=ref([]), accounts=ref([]), className=ref(''), studentId=ref(''), classId=ref(''), teacherId=ref(''), grantIds=ref('')
+async function ratingSaved(){user.value=await api('/auth/me');await load()}
 const roleNames={STUDENT:'学生',TEACHER:'班主任',ADMIN:'管理员'}
 async function run(action){if(busy.value)return;busy.value=true;error.value='';notice.value='';try{await action()}catch(e){error.value=e.message}finally{busy.value=false}}
 async function load(){
@@ -24,7 +26,7 @@ async function grantTeacher(){await run(async()=>{const ids=grantIds.value.trim(
 onMounted(async()=>{try{await refreshCsrf();user.value=await api('/auth/me');await load()}catch(e){if(e.status!==401)error.value=e.message;location.hash='#/login'}})
 </script>
 <template>
- <header><div class="brand">学习时间管理系统</div><span>成员A公共骨架</span></header>
+ <header><div class="brand">学习时间管理系统</div><span>课程演示环境</span></header>
  <main>
   <div v-if="error" class="alert error" role="alert">{{error}}</div>
   <div v-if="notice" class="alert" role="status">{{notice}}</div>
@@ -36,10 +38,12 @@ onMounted(async()=>{try{await refreshCsrf();user.value=await api('/auth/me');awa
   <template v-else>
    <section class="card identity"><div><h1>{{roleNames[user.role]}}工作台</h1><p>{{user.displayName}}<span v-if="user.alias">　化名：{{user.alias}}</span></p></div><button class="secondary" @click="logout" :disabled="busy">退出登录</button></section>
    <section v-if="user.nextAction==='COMPLETE_RATING'" class="card">
-    <h2>请先完成上次专注的自评</h2><p>已自动进入自评入口。专注编号：{{user.activeFocus.id}}。</p><p>该页面由成员B继续实现评分提交，未提交前不能开始新的专注或休息。</p>
+    <h2>请先完成上次专注的自评</h2>
+    <FocusWorkspace :student-name="user.displayName" @rating-saved="ratingSaved" />
    </section>
    <template v-else>
     <section v-if="user.role==='STUDENT'" class="card"><h2>我的化名</h2><p>请使用不含真实姓名、学号和联系方式的化名。</p><form class="inline" @submit.prevent="changeAlias"><input v-model="alias" placeholder="2—20位化名" minlength="2" maxlength="20" required><button :disabled="busy">确认匿名并保存</button></form></section>
+    <section v-if="user.role==='STUDENT'" class="card"><FocusWorkspace :student-name="user.displayName" @rating-saved="ratingSaved" /></section>
     <section v-if="user.role==='TEACHER'" class="card"><h2>我的授权班级</h2><div v-for="c in classes" :key="c.id" class="row"><span>{{c.name}}　学生人数：{{c.studentCount}}</span><button @click="checkAccess(c)" :disabled="busy">检查统计访问资格</button></div><p v-if="!classes.length">暂无授权班级。</p></section>
     <section v-if="user.role==='ADMIN'" class="card"><h2>班级与授权管理</h2>
      <p v-for="c in adminClasses" :key="c.id">{{c.id}}　{{c.name}}</p>
@@ -51,7 +55,7 @@ onMounted(async()=>{try{await refreshCsrf();user.value=await api('/auth/me');awa
      <form v-if="user.role==='ADMIN'" class="inline" @submit.prevent="createSubject"><input v-model="newName" placeholder="新科目名称" maxlength="60" required><button :disabled="busy">新增科目</button></form>
      <div v-for="s in subjects" :key="s.id" class="row"><template v-if="user.role==='ADMIN'"><input v-model="s.name" maxlength="60" aria-label="科目名称"><label class="check"><input v-model="s.enabled" type="checkbox">启用</label><button @click="editSubject(s)" :disabled="busy">保存</button></template><span v-else>{{s.name}}</span></div>
     </section>
-    <section class="card muted"><h2>下一步开发</h2><p>任务计时、自评提交、学习统计、勋章及真实云端调用由成员B、C、D继续接入。本骨架没有用模拟数据冒充已完成业务。</p></section>
+    <section class="card muted"><h2>下一步开发</h2><p>学习统计、勋章及真实云端调用由对应模块继续接入。</p></section>
    </template>
   </template>
  </main>
