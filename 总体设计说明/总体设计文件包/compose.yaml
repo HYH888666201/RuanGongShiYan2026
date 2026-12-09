@@ -1,0 +1,17 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: studytime
+      MYSQL_USER: studytime
+      MYSQL_PASSWORD: ${DB_PASSWORD:?请先填写.env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请先填写.env}
+      TZ: UTC
+    command: ["--default-time-zone=+00:00"]
+    ports: ["127.0.0.1:3306:3306"]
+    volumes:
+      - studytime_mysql:/var/lib/mysql
+      - ./database/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+volumes:
+  studytime_mysql:

@@ -1,0 +1,12 @@
+DROP TABLE IF EXISTS focus_session;
+DROP TABLE IF EXISTS teacher_class;
+DROP TABLE IF EXISTS student_class;
+DROP TABLE IF EXISTS subject;
+DROP TABLE IF EXISTS class_group;
+DROP TABLE IF EXISTS app_user;
+CREATE TABLE class_group(id BIGINT PRIMARY KEY,name VARCHAR(80));
+CREATE TABLE app_user(id BIGINT PRIMARY KEY,username VARCHAR(64) UNIQUE,password_hash VARCHAR(100),role VARCHAR(16),display_name VARCHAR(60),alias VARCHAR(20) UNIQUE,alias_sort_key VARCHAR(100),enabled BOOLEAN);
+CREATE TABLE student_class(student_id BIGINT PRIMARY KEY,class_id BIGINT);
+CREATE TABLE teacher_class(teacher_id BIGINT,class_id BIGINT,PRIMARY KEY(teacher_id,class_id));
+CREATE TABLE subject(id BIGINT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(60) UNIQUE,enabled BOOLEAN,version INT);
+CREATE TABLE focus_session(id BIGINT PRIMARY KEY,user_id BIGINT,status VARCHAR(20));

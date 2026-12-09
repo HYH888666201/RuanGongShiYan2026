@@ -1,0 +1,7 @@
+digraph G {graph [rankdir=TB,bgcolor="white",pad="0.15",nodesep="0.25",ranksep="0.35"]; node [shape=box,fontname="Noto Sans CJK SC",fontsize=13,color="#3f5367",style="rounded,filled",fillcolor="#f5f7fa",margin="0.12,0.08"]; edge [fontname="Noto Sans CJK SC",fontsize=10,color="#536677"];user[label="app_user
+学生 / 教师 / 管理员"]; cls[label="class_group
+student_class / teacher_class"]; task[label="study_task
+subject 科目"]; focus[label="focus_session
+唯一专注状态"]; details[label="focus_segment / pause_event
+focus_day_total"]; badge[label="badge_streak
+badge_rule_version / badge_award"]; user -> cls [label="成员关系 / 教师授权"]; user -> task [label="1:N"]; task -> focus [label="1:N"]; focus -> details [label="1:N"]; user -> badge [label="1:N"];}
