@@ -1,0 +1,6 @@
+digraph G {graph [rankdir=TB,bgcolor="white",pad="0.15",nodesep="0.25",ranksep="0.35"]; node [shape=box,fontname="Noto Sans CJK SC",fontsize=13,color="#3f5367",style="rounded,filled",fillcolor="#f5f7fa",margin="0.12,0.08"]; edge [fontname="Noto Sans CJK SC",fontsize=10,color="#536677"];running[label="RUNNING
+计时中"];paused[label="PAUSED
+暂停中"];rating[label="WAIT_RATING
+已完成，待自评"];completed[label="COMPLETED
+有效记录"];invalid[label="VOID
+作废及原因"];running -> paused[label="主动暂停 / 离开界面"];paused -> running[label="阈值内手动继续"];running -> rating[label="计时完成"];rating -> completed[label="提交1—5分自评"];running -> invalid[label="中途结束"];paused -> invalid[label="次数或总时长超限 / 中途结束"];}

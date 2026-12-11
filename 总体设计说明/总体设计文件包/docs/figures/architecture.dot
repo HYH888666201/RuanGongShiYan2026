@@ -1,0 +1,6 @@
+digraph G {graph [rankdir=TB,bgcolor="white",pad="0.15",nodesep="0.25",ranksep="0.35"]; node [shape=box,fontname="Noto Sans CJK SC",fontsize=13,color="#3f5367",style="rounded,filled",fillcolor="#f5f7fa",margin="0.12,0.08"]; edge [fontname="Noto Sans CJK SC",fontsize=10,color="#536677"];browser[label="浏览器
+Vue 3 + JavaScript"]; api[label="Spring Boot Controller
+认证、参数校验、DTO"]; service[label="应用服务与访问策略
+计时、自评、统计、勋章"]; db[label="MyBatis / JdbcTemplate
+MySQL 权威业务数据"]; cloud[label="华为云 FunctionGraph
+科目占比、每日12:00检查"]; browser -> api [label="同源 /api + Session + CSRF"]; api -> service; service -> db [label="事务 / 唯一约束"]; service -> cloud [label="服务端认证调用"]; cloud -> service [label="受保护的内部接口（待实现）"];}
