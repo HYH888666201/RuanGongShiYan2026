@@ -1,0 +1,1 @@
+CRON_TZ=Asia/Shanghai 0 0 12 * * *

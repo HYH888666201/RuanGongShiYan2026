@@ -125,7 +125,11 @@ class StatisticsService {
             }
             return new Ratio("OK", result.requestId(), null, ratios);
         } catch (RuntimeException ex) {
-            LOG.warn("Subject ratio service failed ({})", ex.getClass().getSimpleName());
+            if (ex instanceof edu.studytime.common.ApiException apiError) {
+                LOG.warn("Subject ratio failed: code={}, reason={}", apiError.code, apiError.getMessage());
+            } else {
+                LOG.warn("Subject ratio service failed ({})", ex.getClass().getSimpleName());
+            }
             return unavailable("RATIO_UNAVAILABLE", "云端占比暂不可用，请重试");
         }
     }

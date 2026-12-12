@@ -21,3 +21,21 @@ mybatis:
   configuration:
     map-underscore-to-camel-case: true
     arg-name-based-constructor-auto-mapping: true
+
+studytime:
+  cloud:
+    enabled: ${CLOUD_ENABLED:false}
+    invoke-mode: ${CLOUD_INVOKE_MODE:FUNCTIONGRAPH}
+    function-urn: ${CLOUD_FUNCTION_URN:}
+    functiongraph-endpoint: ${CLOUD_FUNCTIONGRAPH_ENDPOINT:}
+    auth-token: ${CLOUD_AUTH_TOKEN:}
+    subject-ratio-url: ${CLOUD_SUBJECT_RATIO_URL:}
+    service-token: ${CLOUD_SERVICE_TOKEN:}
+    connect-timeout-ms: ${CLOUD_CONNECT_TIMEOUT_MS:3000}
+    request-timeout-ms: ${CLOUD_REQUEST_TIMEOUT_MS:10000}
+    max-retries: ${CLOUD_MAX_RETRIES:2}
+    internal-shared-secret: ${CLOUD_INTERNAL_SECRET:}
+    internal-service-id: ${CLOUD_SERVICE_ID:badge-check}
+    clock-skew-seconds: 300
+    nonce-retention-minutes: 10
+    manual-check-enabled: ${CLOUD_MANUAL_CHECK_ENABLED:false}
