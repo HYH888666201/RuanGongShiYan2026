@@ -1,5 +1,6 @@
 -- 仅首次初始化使用。所有账号均为虚构演示账号，密码Demo@2026。
 USE studytime;
+SET NAMES utf8mb4;
 SET time_zone = '+00:00';
 INSERT INTO class_group(id,name) VALUES(1,'演示六人班'),(2,'演示四人班'),(3,'未授权班级');
 INSERT INTO app_user(id,username,password_hash,role,display_name,alias,alias_sort_key) VALUES(1001,'student01','$2b$12$0kVpiFO4L0KOuAzDRmqkkOS2Al9lJP1SBu1sSZUpvCSZ7h/ijMzS.','STUDENT','演示学生1','Learner01','learner01');

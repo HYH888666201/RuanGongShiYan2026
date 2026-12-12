@@ -1,3 +1,4 @@
+name: studytime
 services:
   mysql:
     image: mysql:8.4
@@ -12,6 +13,9 @@ services:
     volumes:
       - studytime_mysql:/var/lib/mysql
       - ./database/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
-      - ./database/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+      - ./database/04_focus_presence.sql:/docker-entrypoint-initdb.d/02_focus_presence.sql:ro
+      - ./database/05_rest_state.sql:/docker-entrypoint-initdb.d/03_rest_state.sql:ro
+      - ./database/07_badge_cloud.sql:/docker-entrypoint-initdb.d/04_badge_cloud.sql:ro
+      - ./database/02_seed.sql:/docker-entrypoint-initdb.d/05_seed.sql:ro
 volumes:
   studytime_mysql:
