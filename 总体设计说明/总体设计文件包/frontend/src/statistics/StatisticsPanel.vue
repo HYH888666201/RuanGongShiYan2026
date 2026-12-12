@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { api } from '../api'
+import WeeklyForecastPanel from './WeeklyForecastPanel.vue'
 
 const props = defineProps({
   classroom: { type: Object, default: null },
@@ -130,6 +131,7 @@ watch(() => props.refreshKey, load)
         </table>
       </template>
     </template>
+    <WeeklyForecastPanel v-if="!classroom" :refresh-key="refreshKey" />
   </section>
 </template>
 
